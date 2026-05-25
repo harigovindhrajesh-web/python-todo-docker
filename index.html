@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TODO.EXE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #39ff14;
+      --dim: #1e7a08;
+      --bg: #0a0a0a;
+      --surface: #111;
+      --border: #1e7a08;
+      --red: #ff3131;
+      --amber: #ffaa00;
+      --text: #c8ffc8;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      padding: 40px 16px;
+      display: flex;
+      justify-content: center;
+      /* scanlines */
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.15) 2px,
+        rgba(0,0,0,0.15) 4px
+      );
+    }
+
+    .container { width: 100%; max-width: 580px; }
+
+    /* ── HEADER ── */
+    .header {
+      border: 1px solid var(--border);
+      padding: 18px 24px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid var(--dim);
+      pointer-events: none;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .logo {
+      font-family: 'Oswald', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 4px;
+      text-shadow: 0 0 12px rgba(57,255,20,0.5);
+      line-height: 1;
+    }
+
+    .blink {
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .sys-info {
+      text-align: right;
+      font-size: 0.7rem;
+      color: var(--dim);
+      line-height: 1.8;
+    }
+
+    .progress-bar {
+      margin-top: 14px;
+      height: 6px;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      margin-top: 4px;
+      font-size: 0.68rem;
+      color: var(--dim);
+    }
+
+    /* ── ADD FORM ── */
+    .add-section {
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      color: var(--dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .add-row input[type="text"] {
+      flex: 1;
+      background: #000;
+      border: 1px solid var(--border);
+      color: var(--green);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      padding: 9px 12px;
+      outline: none;
+      caret-color: var(--green);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .add-row input[type="text"]:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 8px rgba(57,255,20,0.2);
+    }
+
+    .add-row input::placeholder { color: var(--dim); }
+
+    .priority-select {
+      background: #000;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+      padding: 9px 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: var(--green);
+      color: #000;
+      border: none;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: opacity 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-add:hover {
+      opacity: 0.85;
+      box-shadow: 0 0 12px rgba(57,255,20,0.4);
+    }
+
+    /* ── TASK LIST ── */
+    .tasks-section {
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .tasks-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tasks-header span { font-size: 0.65rem; color: var(--dim); letter-spacing: 2px; }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid #333;
+      color: #555;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .btn-clear:hover { color: var(--red); border-color: var(--red); }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid #1a1a1a;
+      transition: background 0.1s;
+    }
+
+    .task-row:last-child { border-bottom: none; }
+    .task-row:hover { background: #0f0f0f; }
+    .task-row.done { opacity: 0.4; }
+
+    .check-form { flex-shrink: 0; }
+
+    .check-btn {
+      width: 18px; height: 18px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0;
+      transition: background 0.15s;
+    }
+
+    .task-row.done .check-btn {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .check-btn svg { display: none; }
+    .task-row.done .check-btn svg { display: block; }
+
+    .task-body { flex: 1; min-width: 0; }
+
+    .task-text {
+      font-size: 0.88rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-row.done .task-text {
+      text-decoration: line-through;
+      color: var(--dim);
+    }
+
+    .task-meta {
+      font-size: 0.65rem;
+      color: #333;
+      margin-top: 3px;
+    }
+
+    .priority-tag {
+      display: inline-block;
+      font-size: 0.6rem;
+      padding: 1px 5px;
+      letter-spacing: 1px;
+      margin-right: 6px;
+      border: 1px solid;
+    }
+
+    .priority-tag.high   { color: var(--red);   border-color: var(--red); }
+    .priority-tag.normal { color: var(--dim);    border-color: var(--dim); }
+    .priority-tag.low    { color: #333;          border-color: #333; }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: #333;
+      cursor: pointer;
+      padding: 4px;
+      font-size: 1rem;
+      line-height: 1;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover { color: var(--red); }
+
+    .empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--dim);
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: #2a2a2a;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="logo">TODO<span class="blink">_</span></div>
+        <div style="font-size:0.68rem; color:var(--dim); margin-top:4px; letter-spacing:2px;">TASK MANAGER v2.0</div>
+      </div>
+      <div class="sys-info">
+        <div>TASKS&nbsp;&nbsp;{{ total }}</div>
+        <div>DONE&nbsp;&nbsp;&nbsp;{{ done_count }}</div>
+        <div>PENDING {{ total - done_count }}</div>
+      </div>
+    </div>
+    {% if total > 0 %}
+    {% set pct = ((done_count / total) * 100) | int %}
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: {{ pct }}%"></div>
+    </div>
+    <div class="progress-label">COMPLETION: {{ pct }}%</div>
+    {% endif %}
+  </div>
+
+  <div class="add-section">
+    <div class="section-label">&gt; NEW TASK INPUT</div>
+    <form class="add-row" action="/add" method="POST">
+      <input type="text" name="task" placeholder="describe task..." autocomplete="off" required />
+      <select name="priority" class="priority-select">
+        <option value="normal">NORMAL</option>
+        <option value="high">HIGH</option>
+        <option value="low">LOW</option>
+      </select>
+      <button type="submit" class="btn-add">EXEC</button>
+    </form>
+  </div>
+
+  <div class="tasks-section">
+    <div class="tasks-header">
+      <span>&gt; TASK QUEUE</span>
+      {% if done_count > 0 %}
+      <form action="/clear-done" method="POST" style="margin:0">
+        <button class="btn-clear" type="submit">[ CLEAR DONE ]</button>
+      </form>
+      {% endif %}
+    </div>
+
+    {% if tasks %}
+      {% for task in tasks %}
+      <div class="task-row {% if task.done %}done{% endif %}">
+
+        <form class="check-form" action="/toggle/{{ task.id }}" method="POST">
+          <button class="check-btn" type="submit">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+              <path d="M1.5 5l2.5 2.5 4.5-5" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </form>
+
+        <div class="task-body">
+          <div class="task-text">{{ task.text }}</div>
+          <div class="task-meta">
+            <span class="priority-tag {{ task.priority }}">{{ task.priority | upper }}</span>
+            {{ task.created }}
+          </div>
+        </div>
+
+        <form action="/delete/{{ task.id }}" method="POST" style="margin:0">
+          <button class="del-btn" type="submit" title="Delete">✕</button>
+        </form>
+
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">[ NO TASKS IN QUEUE ]</div>
+    {% endif %}
+  </div>
+
+  <div class="footer">
+    <span>FLASK + SQLITE3</span>
+    <span>DOCKER READY</span>
+  </div>
+
+</div>
+</body>
+</html>
